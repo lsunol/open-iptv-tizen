@@ -1,6 +1,6 @@
 {
   "name": "open-iptv-tizen",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Open IPTV for Samsung TV (Tizen): simple IPTV player and \"Send to TV\" receiver for the Open IPTV Android app. No content provided.",
   "private": true,
   "license": "GPL-3.0-or-later",

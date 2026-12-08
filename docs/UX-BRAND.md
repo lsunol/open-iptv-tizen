@@ -10,7 +10,7 @@ Fuente de la marca: repo hermano `my-iptv-player` (solo lectura) — `design/bra
 pide **512×423 px PNG**) y lo pintaba borroso y con las esquinas transparentes sobre el fondo del lanzador.
 
 **Corrección:**
-- `app/icon.png` 512×423, RGB sin transparencia, fondo navy `#0F1A2B` a sangre y la marca centrada a la misma
+- `app/icon.png` 512×512 (cuadrado), RGB sin transparencia, fondo navy `#0F1A2B` a sangre y la marca centrada a la misma
   escala que el icono Android. Lo genera `node tools/gen-icon.mjs` (Chrome headless, sin dependencias) a partir de la
   misma geometría que el sprite (`BRAND_MARK` en `tools/gen-sprite.mjs`).
 - `config.xml`: `<name>Open IPTV</name>` (antes "IPTV") y `version` 1.0.0 → **1.1.0**: el lanzador cachea icono y

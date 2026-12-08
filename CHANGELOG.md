@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Launcher icon is now square (512×512): the TV launcher draws it in a square tile, and the 512×423 version looked stretched vertically. Verified on a Samsung QN95A.
+
 ## 1.1.0
 
 - Renamed to **Open IPTV**: new 512×423 icon and the Open IPTV look and feel (palette and brand shared with the Android app).

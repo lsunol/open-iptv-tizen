@@ -2,7 +2,7 @@
 /* Genera app/icon.png (icono del lanzador de la TV) con la marca Open IPTV, sin dependencias: rasteriza un SVG con
  * Chrome/Chromium en modo headless (el mismo que usan los e2e).
  *   node tools/gen-icon.mjs [--chrome-path <chrome.exe>]
- * Samsung TV pide 512x423 px PNG. Fondo navy #0F1A2B a sangre (sin transparencias: el lanzador las pinta de forma
+ * Samsung documenta 512x423 px, pero el lanzador de la QN95A (2021) dibuja el icono en un recuadro cuadrado y estiraba el 512x423 en vertical: se usa 512x512. Fondo navy #0F1A2B a sangre (sin transparencias: el lanzador las pinta de forma
  * imprevisible) y la marca centrada a la misma escala que el icono Android (lienzo 108, zona visible 72).
  */
 import { spawnSync } from 'node:child_process';
@@ -14,7 +14,8 @@ import { BRAND_MARK } from './gen-sprite.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'app', 'icon.png');
-const W = 512, H = 423;
+const sz = process.argv.indexOf('--size');
+const [W, H] = (sz > 0 ? process.argv[sz + 1] : '512x512').split('x').map(Number);
 
 function findChrome() {
   const i = process.argv.indexOf('--chrome-path');
@@ -28,7 +29,7 @@ function findChrome() {
   return c.find((p) => existsSync(p));
 }
 
-// Zona visible 72x72 centrada en (54,54), ensanchada al formato 512:423.
+// Zona visible 72x72 centrada en (54,54), ajustada al formato del lienzo (512x512 por defecto).
 const vh = 72, vw = vh * W / H, vx = 54 - vw / 2, vy = 18;
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${vx.toFixed(3)} ${vy} ${vw.toFixed(3)} ${vh}">` +
   `<rect x="${vx.toFixed(3)}" y="${vy}" width="${vw.toFixed(3)}" height="${vh}" fill="#0F1A2B"/>${BRAND_MARK}</svg>`;

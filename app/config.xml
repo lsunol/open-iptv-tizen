@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="IptvTyzen0.IptvTyzen" version="1.1.0" viewmodes="maximized">
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="IptvTyzen0.IptvTyzen" version="1.1.1" viewmodes="maximized">
     <name>Open IPTV</name>
     <description>Simple IPTV player for Samsung TV: Live TV, Movies and Series from your own M3U or Xtream Codes lists, plus a "Send to TV" receiver for the Open IPTV Android app. No content is provided.</description>
     <author href="https://lluissunol.dev">Lluís Suñol</author>
