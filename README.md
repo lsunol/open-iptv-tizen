@@ -42,7 +42,22 @@ end to end on every TV model/firmware. `node tools/verify-cast-receiver.mjs` pro
 
 Step-by-step setup (SDK, Developer Mode, certificate, signing profile): [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md).
 
-## Build, sign and install
+## Install with your AI
+
+The easiest way: give your AI coding agent (Claude Code, pi, opencode, GitHub Copilot…) this prompt:
+
+```text
+Clone https://github.com/lsunol/open-iptv-tizen and follow AGENTS.md to install the app on my Samsung TV. Ask me for anything only I can do.
+```
+
+The agent follows the [install guide in AGENTS.md](AGENTS.md#install-on-the-users-samsung-tv-for-ai-agents): it sets
+up the Tizen tooling, reads the TV's DUID, builds, signs and installs the app. It will stop and ask you for the
+things only you can do: turning on Developer Mode on the TV, signing in with your Samsung account, and typing
+certificate passwords locally (never in the chat). Do not paste playlist URLs or credentials into the chat.
+
+## Build, sign and install manually
+
+The manual route, if you prefer to do it yourself (or your agent cannot run commands):
 
 ```bash
 git clone https://github.com/lsunol/open-iptv-tizen.git
