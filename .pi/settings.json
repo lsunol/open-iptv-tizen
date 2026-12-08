@@ -1,0 +1,12 @@
+{
+  "subagents": {
+    "agentOverrides": {
+      "researcher": { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free" },
+      "scout": { "model": "openrouter/nvidia/nemotron-3.5-lightning:free" },
+      "reviewer": { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free" },
+      "worker": { "model": "anthropic/claude-sonnet-5-5" },
+      "oracle": { "model": "anthropic/claude-sonnet-5-5" },
+      "delegate": { "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free" }
+    }
+  }
+}

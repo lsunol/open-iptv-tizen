@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Proto Directo</title><link rel="stylesheet" href="proto.css"></head>
+<body>
+<!-- Prototipo: Directo con logo en cada fila + panel de vista previa. #search = búsqueda con resultados -->
+<div class="screen screen-section proto-live">
+  <h1 class="title">TV en directo</h1>
+  <div class="section-head">
+    <div class="search-zone"><input class="field-input focusable search-input" placeholder="Buscar canal (mín. 2 letras)"></div>
+    <div class="section-status" id="status"></div>
+  </div>
+  <div class="section-cols">
+    <div class="col col-groups"><div class="vlist" id="groups" style="height:760px"></div></div>
+    <div class="col col-channels"><div class="vlist" id="chs" style="height:760px"></div></div>
+    <div class="preview" id="pv"></div>
+  </div>
+  <div class="kbar"><span><i>OK</i>Ver</span><span><i>&#9664;</i>Grupos</span><span><i style="background:#c9a227;color:#000">&#9679;</i>Buscar</span><span><i>&#8617;</i>Atrás</span></div>
+</div>
+<script>
+function hue(n) { var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return h; }
+function ini(n) { var w = n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9 ]/g, '').split(' ').filter(Boolean); return (w[0][0] + (w[1] ? w[1][0] : (w[0][1] || ''))).toUpperCase(); }
+function bg(n) { var h = hue(n); return 'linear-gradient(135deg,hsl(' + h + ',55%,42%),hsl(' + ((h + 40) % 360) + ',55%,32%))'; }
+var hash = location.hash || '#list';
+var groups = [['Todos', 5000], ['Deportes', 142], ['Cine', 88], ['Noticias', 64], ['Infantil', 51], ['Música', 120], ['Documentales', 47]];
+var chs = [['101', 'Canal Norte HD', 'Noticias'], ['102', 'Deportes 24', 'Deportes'], ['103', 'Cine Clásico', 'Cine'], ['104', 'Música Plus', 'Música'], ['105', 'Documental Planeta', 'Documentales'],
+  ['106', 'Kids Zone', 'Infantil'], ['107', 'Liga Total 1', 'Deportes'], ['108', 'Liga Total 2', 'Deportes'], ['109', 'Estreno Cine HD', 'Cine'], ['110', 'Noticias 24h', 'Noticias']];
+var sel = hash === '#search' ? 0 : 6, query = hash === '#search' ? 'liga' : '';
+var list = chs;
+if (query) { list = chs.filter(function (c) { return c[1].toLowerCase().indexOf(query) >= 0; }); sel = 0; document.querySelector('.search-input').value = query; }
+document.getElementById('status').textContent = query ? list.length + ' resultados' : '5000 canales en 7 grupos';
+var g = document.getElementById('groups');
+groups.forEach(function (gr, i) {
+  var b = document.createElement('button');
+  b.className = 'btn focusable row group-row' + (i === 1 && !query ? ' active' : '');
+  b.style.top = (i * 76) + 'px'; b.style.height = '70px';
+  b.innerHTML = '<span class="row-num"></span><span class="row-name">' + gr[0] + '</span><span class="row-hint">' + gr[1] + '</span>';
+  g.appendChild(b);
+});
+if (query) document.querySelector('.screen').classList.add('searching');
+var c = document.getElementById('chs');
+list.forEach(function (ch, i) {
+  var b = document.createElement('button');
+  b.className = 'btn focusable row channel-row' + (i === sel ? ' focused' : '');
+  b.style.top = (i * 76) + 'px'; b.style.height = '70px';
+  b.innerHTML = '<span class="row-num">' + ch[0] + '</span><span class="logo" style="background:' + bg(ch[1]) + '">' + ini(ch[1]) + '</span><span class="row-name">' + ch[1] + '</span><span class="row-hint">' + (query ? ch[2] : '') + '</span>';
+  c.appendChild(b);
+});
+var cur = list[sel];
+document.getElementById('pv').innerHTML =
+  '<div class="pv-logo" style="background:' + bg(cur[1]) + '">' + ini(cur[1]) + '</div>' +
+  '<h2 class="pv-name">' + cur[1] + '</h2>' +
+  '<p class="pv-meta" style="margin-bottom:6px">Canal ' + cur[0] + ' · ' + cur[2] + '</p><p class="pv-meta"><span class="badge"><span class="badge-dot"></span>EN DIRECTO</span></p>' +
+  '<p class="pv-now"><b>Ahora</b> &nbsp;Telediario 2 <span style="color:#8a9cad">21:00 – 21:45</span></p>' +
+  '<p class="pv-next">Después &nbsp;El tiempo · 21:45</p>' +
+  '<p class="pv-cta">Pulsa OK para ver</p>';
+</script>
+</body></html>

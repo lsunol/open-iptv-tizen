@@ -1,0 +1,5 @@
+﻿#EXTM3U
+#EXTINF:-1 group-title="General",Canal BOM
+{{BASE}}/live/demo/demo/1.m3u8
+#EXTINF:-1 group-title="General",Canal CRLF 2
+{{BASE}}/live/demo/demo/2.m3u8

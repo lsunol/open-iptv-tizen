@@ -1,0 +1,5 @@
+/* Fixture con CSS PROHIBIDO para Chromium 76 */
+.a { display: flex; gap: 8px; }
+.b { position: absolute; inset: 0; }
+.c { aspect-ratio: 16 / 9; }
+.d:is(.x, .y) { color: red; }

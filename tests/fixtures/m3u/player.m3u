@@ -1,0 +1,11 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="p1" tvg-logo="{{BASE}}/logo/p1.png" group-title="Pruebas",Canal de prueba 1
+{{BASE}}/live/demo/demo/1.m3u8
+#EXTINF:-1 tvg-id="p2" group-title="Pruebas",Canal de prueba 2
+{{BASE}}/live/demo/demo/2.m3u8
+#EXTINF:-1 tvg-id="p3" group-title="Pruebas",Canal de prueba 3
+{{BASE}}/live/demo/demo/3.m3u8
+#EXTINF:-1 tvg-id="p4" group-title="Otros",Canal roto
+{{BASE}}/live/demo/demo/fail4.m3u8
+#EXTINF:-1 tvg-id="p5" group-title="Otros",Canal de prueba 5
+{{BASE}}/live/demo/demo/5.m3u8

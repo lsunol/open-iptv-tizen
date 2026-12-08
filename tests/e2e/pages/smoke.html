@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>IPTV Tyzen — Smoke Test</title>
+  <meta name="viewport" content="width=1920, height=1080">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #111; color: #eee; padding: 40px; font-size: 28px; line-height: 1.5; }
+    h1 { margin-bottom: 24px; color: #4af; }
+    .panel { background: #222; border: 2px solid #333; border-radius: 8px; padding: 24px; margin-bottom: 24px; max-width: 1200px; }
+    .panel h2 { color: #8f8; margin-bottom: 16px; font-size: 24px; }
+    .row { display: flex; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+    .row > * { margin-right: 16px; }
+    .row > *:last-child { margin-right: 0; }
+    label { min-width: 200px; color: #aaa; }
+    output { font-family: monospace; background: #000; padding: 8px 12px; border-radius: 4px; border: 1px solid #333; min-width: 300px; }
+    .keys { display: flex; flex-wrap: wrap; margin-top: 16px; }
+    .keys > * { margin-right: 8px; margin-bottom: 8px; }
+    .key { background: #333; border: 1px solid #444; padding: 8px 16px; border-radius: 4px; font-family: monospace; font-size: 20px; }
+    .key.pressed { background: #4a4; border-color: #8f8; color: #0f0; }
+    .focused { outline: 3px solid #4af !important; outline-offset: 2px; }
+    button { font-size: 24px; padding: 12px 24px; background: #2a5; border: none; border-radius: 4px; color: #fff; cursor: pointer; }
+    button:hover { background: #3b7; }
+    button:focus { outline: 3px solid #4af; outline-offset: 2px; }
+    input, select { font-size: 24px; padding: 8px 12px; background: #000; border: 1px solid #444; border-radius: 4px; color: #eee; min-width: 300px; }
+    input:focus, select:focus { border-color: #4af; outline: none; }
+    #log { max-height: 200px; overflow: auto; font-family: monospace; font-size: 20px; background: #000; border: 1px solid #333; padding: 12px; }
+    #log .entry { margin: 4px 0; color: #8f8; }
+    #log .entry.error { color: #f88; }
+    #log .entry.warn { color: #ff8; }
+    .ok { color: #8f8; }
+    .fail { color: #f88; }
+    .button-group { display: flex; flex-wrap: wrap; margin-bottom: 16px; }
+    .button-group > * { margin-right: 16px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>IPTV Tyzen — Smoke Test</h1>
+
+  <div class="panel">
+    <h2>Carga de shim webapis</h2>
+    <div class="row">
+      <label>webapis.avplay:</label>
+      <output id="avplay-status">comprobando…</output>
+    </div>
+    <div class="row">
+      <label>window.__avplay:</label>
+      <output id="inspect-status">comprobando…</output>
+    </div>
+    <button id="test-avplay" disabled>Probar avplay (open → prepareAsync → play → pause → stop → close)</button>
+    <div class="row" style="margin-top:16px;">
+      <label>Log avplay:</label>
+      <output id="avplay-log">(vacío)</output>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Teclas (eco de keyCode)</h2>
+    <p>Pulsa teclas en esta página. El foco debe estar en un elemento enfocable (botón, input, etc.).</p>
+    <div class="row">
+      <label>Último keyCode:</label>
+      <output id="last-key">—</output>
+    </div>
+    <div class="row">
+      <label>Última tecla:</label>
+      <output id="last-key-name">—</output>
+    </div>
+    <div class="row">
+      <label>Tipo evento:</label>
+      <output id="last-event-type">—</output>
+    </div>
+    <div class="keys" id="key-visualizer"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Elementos enfocables (para probar navegación)</h2>
+    <div class="button-group">
+      <button id="btn1" tabindex="0">Botón 1</button>
+      <button id="btn2" tabindex="0">Botón 2</button>
+      <button id="btn3" tabindex="0">Botón 3</button>
+      <input id="inp1" type="text" placeholder="Input 1" tabindex="0">
+      <input id="inp2" type="text" placeholder="Input 2" tabindex="0">
+      <select id="sel1" tabindex="0"><option>Opción A</option><option>Opción B</option><option>Opción C</option></select>
+    </div>
+    <div class="row">
+      <label>ActiveElement:</label>
+      <output id="active-el">—</output>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Consola del navegador</h2>
+    <button id="btn-log-test" tabindex="0">Generar logs de prueba (log/warn/error)</button>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    // Cargar shim de webapis (servido por mock-server en /$WEBAPIS/webapis/webapis.js)
+    (function loadShim() {
+      var s = document.createElement('script');
+      s.src = '/$WEBAPIS/webapis/webapis.js';
+      s.onload = function() { onShimLoaded(); };
+      s.onerror = function() { onShimError(); };
+      document.head.appendChild(s);
+    })();
+
+    function onShimLoaded() {
+      document.getElementById('avplay-status').textContent = '✓ Cargado';
+      document.getElementById('avplay-status').className = 'ok';
+      document.getElementById('inspect-status').textContent = '✓ Disponible';
+      document.getElementById('inspect-status').className = 'ok';
+      document.getElementById('test-avplay').disabled = false;
+      log('Shim webapis cargado correctamente', 'ok');
+    }
+    function onShimError() {
+      document.getElementById('avplay-status').textContent = '✗ Error cargando shim';
+      document.getElementById('avplay-status').className = 'fail';
+      document.getElementById('inspect-status').textContent = '✗ No disponible';
+      document.getElementById('inspect-status').className = 'fail';
+      log('Error cargando shim webapis', 'error');
+    }
+
+    // Eco de teclas
+    var keyNames = {
+      8: 'Backspace', 9: 'Tab', 13: 'Enter', 16: 'Shift', 17: 'Ctrl', 18: 'Alt',
+      27: 'Escape', 32: 'Space', 33: 'PageUp', 34: 'PageDown',
+      37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown',
+      48: '0', 49: '1', 50: '2', 51: '3', 52: '4', 53: '5', 54: '6', 55: '7', 56: '8', 57: '9',
+      112: 'F1', 113: 'F2', 114: 'F3', 115: 'F4', 116: 'F5', 117: 'F6',
+      118: 'F7', 119: 'F8', 120: 'F9', 121: 'F10', 122: 'F11', 123: 'F12',
+      412: 'Rewind', 413: 'Stop', 415: 'Play', 417: 'FastForward',
+      427: 'CH_UP', 428: 'CH_DOWN',
+      10009: 'BACK (TV)', 10252: 'PlayPause'
+    };
+
+    function keyName(code) {
+      return keyNames[code] || 'Key(' + code + ')';
+    }
+
+    function updateKeyDisplay(e) {
+      var code = e.keyCode || e.which;
+      document.getElementById('last-key').textContent = code;
+      document.getElementById('last-key-name').textContent = keyName(code);
+      document.getElementById('last-event-type').textContent = e.type;
+      log('Key ' + e.type + ': ' + keyName(code) + ' (' + code + ')', 'ok');
+      // Resaltar tecla en visualizador
+      var k = document.querySelector('.key[data-code="' + code + '"]');
+      if (k) { k.classList.add('pressed'); setTimeout(function() { k.classList.remove('pressed'); }, 300); }
+    }
+
+    document.addEventListener('keydown', updateKeyDisplay);
+    document.addEventListener('keyup', updateKeyDisplay);
+
+    // Visualizador de teclas comunes
+    var commonKeys = [
+      37, 38, 39, 40, 13, 27, 8, 32, 33, 34,
+      412, 413, 415, 417, 427, 428, 10009, 10252, 114
+    ];
+    var viz = document.getElementById('key-visualizer');
+    commonKeys.forEach(function(code) {
+      var span = document.createElement('span');
+      span.className = 'key';
+      span.dataset.code = code;
+      span.textContent = keyName(code);
+      viz.appendChild(span);
+    });
+
+    // ActiveElement tracking
+    function updateActive() {
+      var el = document.activeElement;
+      if (!el || el === document.body) {
+        document.getElementById('active-el').textContent = '(body)';
+      } else {
+        var parts = [el.tagName.toLowerCase()];
+        if (el.id) parts.push('#' + el.id);
+        if (el.className) parts.push('.' + String(el.className).split(/\s+/).join('.'));
+        document.getElementById('active-el').textContent = parts.join(' ');
+      }
+    }
+    document.addEventListener('focusin', updateActive);
+    document.addEventListener('focusout', updateActive);
+    setTimeout(updateActive, 100);
+
+    // Test avplay
+    document.getElementById('test-avplay').addEventListener('click', function() {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Probando…';
+      runAvplayTest(btn);
+    });
+
+    function runAvplayTest(btn) {
+      log('avplay.open("http://test/video.m3u8")', 'ok');
+      webapis.avplay.open('http://test/video.m3u8');
+      wait(100).then(function() {
+        log('State: ' + webapis.avplay.getState(), 'ok');
+        log('avplay.setDisplayRect(0,0,1920,1080)', 'ok');
+        webapis.avplay.setDisplayRect(0, 0, 1920, 1080);
+        log('avplay.setListener({…})', 'ok');
+        webapis.avplay.setListener({
+          onbufferingstart: function() { log('onbufferingstart', 'ok'); },
+          onbufferingcomplete: function() { log('onbufferingcomplete', 'ok'); },
+          oncurrentplaytime: function(t) { log('oncurrentplaytime: ' + t + 'ms', 'ok'); },
+          onstreamcompleted: function() { log('onstreamcompleted', 'ok'); },
+          onerror: function(e) { log('onerror: ' + e, 'error'); }
+        });
+        log('avplay.prepareAsync()', 'ok');
+        return new Promise(function(resolve, reject) {
+          webapis.avplay.prepareAsync(
+            function() { log('prepareAsync OK', 'ok'); resolve(); },
+            function(e) { log('prepareAsync ERROR: ' + e.message, 'error'); reject(e); }
+          );
+        });
+      }).then(function() {
+        return wait(100);
+      }).then(function() {
+        log('State: ' + webapis.avplay.getState(), 'ok');
+        log('avplay.play()', 'ok');
+        webapis.avplay.play();
+        return wait(100);
+      }).then(function() {
+        log('State: ' + webapis.avplay.getState(), 'ok');
+        return wait(500);
+      }).then(function() {
+        log('Time: ' + webapis.avplay.getCurrentTime() + 'ms / ' + webapis.avplay.getDuration() + 'ms', 'ok');
+        log('avplay.pause()', 'ok');
+        webapis.avplay.pause();
+        return wait(100);
+      }).then(function() {
+        log('State: ' + webapis.avplay.getState(), 'ok');
+        log('avplay.stop()', 'ok');
+        webapis.avplay.stop();
+        return wait(100);
+      }).then(function() {
+        log('State: ' + webapis.avplay.getState(), 'ok');
+        log('avplay.close()', 'ok');
+        webapis.avplay.close();
+        return wait(100);
+      }).then(function() {
+        log('State: ' + webapis.avplay.getState(), 'ok');
+        // Mostrar log del shim
+        var shimLog = window.__avplay.log.map(function(e) {
+          return e.t + ' ' + e.call + ' ' + JSON.stringify(e.args) + (e.note ? ' [' + e.note + ']' : '');
+        }).join('\n');
+        document.getElementById('avplay-log').textContent = shimLog || '(vacío)';
+        log('Test avplay completado ✓', 'ok');
+      }).catch(function(e) {
+        log('Test avplay falló: ' + e.message, 'error');
+      }).finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Probar avplay (open → prepareAsync → play → pause → stop → close)';
+      });
+    }
+
+    function wait(ms) { return new Promise(function(r) { return setTimeout(r, ms); }); }
+
+    // Logs de consola
+    document.getElementById('btn-log-test').addEventListener('click', function() {
+      console.log('Test log message');
+      console.warn('Test warn message');
+      console.error('Test error message');
+      log('console.log/warn/error generados', 'ok');
+    });
+
+    function log(msg, type) {
+      var div = document.createElement('div');
+      div.className = 'entry' + (type ? ' ' + type : '');
+      div.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+      document.getElementById('log').prepend(div);
+    }
+
+    // Exponer para tests e2e
+    window.__smoke = {
+      getLastKey: function() { return parseInt(document.getElementById('last-key').textContent, 10) || 0; },
+      getLastKeyName: function() { return document.getElementById('last-key-name').textContent; },
+      getActiveElement: function() { return document.getElementById('active-el').textContent; },
+      getAvplayLog: function() { return window.__avplay ? window.__avplay.log : []; },
+      getAvplayState: function() { return (webapis && webapis.avplay && typeof webapis.avplay.getState === 'function') ? webapis.avplay.getState() : 'N/A'; },
+    };
+  </script>
+</body>
+</html>

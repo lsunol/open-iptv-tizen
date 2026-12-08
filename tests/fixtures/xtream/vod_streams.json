@@ -1,0 +1,4 @@
+[
+{"num":1,"name":"Película de prueba","stream_type":"movie","stream_id":100,"stream_icon":"{{BASE}}/logo/p1.png","rating":"7.5","added":"1600000000","category_id":"10","container_extension":"mp4","custom_sid":"","direct_source":""},
+{"num":2,"name":"Otra película","stream_type":"movie","stream_id":101,"stream_icon":"","rating":"6.1","added":"1600000001","category_id":"11","container_extension":"mkv","custom_sid":"","direct_source":""}
+]

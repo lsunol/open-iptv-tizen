@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="IptvTyzen0.IptvTyzen" version="1.1.0" viewmodes="maximized">
+    <name>Open IPTV</name>
+    <description>Simple IPTV player for Samsung TV: Live TV, Movies and Series from your own M3U or Xtream Codes lists, plus a "Send to TV" receiver for the Open IPTV Android app. No content is provided.</description>
+    <author href="https://lluissunol.dev">Lluís Suñol</author>
+    <icon src="icon.png"></icon>
+    <content src="index.html"></content>
+    <feature name="http://tizen.org/feature/screen.size.all"></feature>
+    <tizen:setting screen-orientation="landscape" context-menu="enable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"></tizen:setting>
+    <tizen:application id="IptvTyzen0.IptvTyzen" package="IptvTyzen0" required_version="6.0"></tizen:application>
+    <tizen:metadata key="http://tizen.org/metadata/app_ui_type/base_screen_resolution" value="extensive"></tizen:metadata>
+    <tizen:profile name="tv"></tizen:profile>
+    <access origin="*" subdomains="true"></access>
+    <tizen:privilege name="http://tizen.org/privilege/internet"></tizen:privilege>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"></tizen:privilege>
+    <tizen:privilege name="http://developer.samsung.com/privilege/avplay"></tizen:privilege>
+    <tizen:content-security-policy>connect-src 'self' http: https: ws: wss:; media-src 'self' data: blob: http: https:; img-src 'self' data: blob: http: https:; object-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'</tizen:content-security-policy>
+</widget>

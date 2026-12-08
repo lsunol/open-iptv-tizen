@@ -1,0 +1,23 @@
+{
+  "name": "open-iptv-tizen",
+  "version": "1.1.0",
+  "description": "Open IPTV for Samsung TV (Tizen): simple IPTV player and \"Send to TV\" receiver for the Open IPTV Android app. No content provided.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "Lluís Suñol <https://lluissunol.dev>",
+  "homepage": "https://github.com/lsunol/open-iptv-tizen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lsunol/open-iptv-tizen.git"
+  },
+  "scripts": {
+    "test": "node --test tests/unit",
+    "test:unit": "node --test tests/unit",
+    "test:e2e": "node tests/e2e/run.mjs --cdp-port 9334",
+    "test:e2e:c76": "node tests/e2e/run.mjs --chrome-path tools/.cache/chromium-76/chrome-win/chrome.exe --cdp-port 9334 --headless-legacy",
+    "check": "node tools/check-compat.mjs && node tools/check-secrets.mjs",
+    "mock": "node tools/mock-server.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

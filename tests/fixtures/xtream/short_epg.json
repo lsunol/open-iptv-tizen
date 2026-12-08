@@ -1,0 +1,4 @@
+{"epg_listings":[
+{"id":"1","epg_id":"1","title":"Telediario","lang":"es","start":"2023-11-14 22:00:00","end":"2023-11-14 23:00:00","description":"Noticias del día: acción y canción","channel_id":"uno","start_timestamp":"1699999200","stop_timestamp":"1700002800"},
+{"id":"2","epg_id":"1","title":"Película de la noche","lang":"es","start":"2023-11-14 23:00:00","end":"2023-11-15 00:00:00","description":"Descripción falsa","channel_id":"uno","start_timestamp":"1700002800","stop_timestamp":"1700006400"}
+]}

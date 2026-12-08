@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="uno" tvg-name="Canal Uno" tvg-logo="{{BASE}}/logo/uno.png" group-title="General",Canal Uno
+{{BASE}}/live/demo/demo/1.m3u8
+#EXTINF:-1 tvg-id="dos" group-title="General",Canal Dos
+{{BASE}}/live/demo/demo/2.m3u8
+#EXTINF:-1 tvg-id="noti" group-title="Noticias",Noticias 24h
+{{BASE}}/live/demo/demo/3.m3u8

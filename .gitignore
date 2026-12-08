@@ -1,0 +1,26 @@
+node_modules/
+*.wgt
+.buildResult/
+.env.local
+.tv-token
+*.p12
+*password*
+docs/qa/**/*.png
+tests/fixtures/media/
+.chrome-e2e-profile/
+app/Debug/
+app/.buildResult/
+.sign/
+docs/ux/shots/
+app/.tizen-rds/
+app/tizen_web_project.yaml
+tools/.cache/
+
+# junctions locales a .agents/skills (Claude Code solo lee .claude/skills)
+.claude/skills/
+
+# skills tizen-* de Samsung (licencia no verificada): solo locales
+.agents/
+
+# informes generados por tools/verify-cast-receiver.mjs (llevan la IP de la TV)
+docs/qa/cast-verify-*.md

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+*.wgt binary
+tests/fixtures/m3u/bom-crlf.m3u -text

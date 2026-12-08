@@ -1,0 +1,5 @@
+esto no es una lista M3U
+#EXTINF:-1 group-title="Roto",Sin URL
+#EXTINF:-1,Segundo sin URL
+{{BASE}}/live/demo/demo/1.m3u8
+<html><body>nope</body></html>

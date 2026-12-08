@@ -1,0 +1,9 @@
+#EXTM3U x-tvg-url="{{BASE}}/epg.xml"
+#EXTINF:-1 tvg-id="a.es" tvg-name="Canción, Acción" tvg-logo="{{BASE}}/logo/a.png" group-title="Música, Ocio",Canción, Acción HD
+{{BASE}}/live/demo/demo/10.m3u8
+#EXTINF:-1 tvg-id="" group-title="Deportes" tvg-chno="7",Deportes "Plus"
+{{BASE}}/live/demo/demo/11.ts
+#EXTINF:-1,Sin grupo ni atributos
+{{BASE}}/live/demo/demo/12.m3u8
+#EXTINF:-1 group-title='Comillas simples',Canal comillas simples
+{{BASE}}/live/demo/demo/13.m3u8

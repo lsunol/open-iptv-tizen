@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Proto Reproductor</title><link rel="stylesheet" href="proto.css">
+<style>
+  body { background: radial-gradient(ellipse at 30% 40%, #3a5f78, #101a24 70%); }
+  body.light { background: linear-gradient(135deg,#f4e3b2,#e9eef7 55%,#9ec3e6); }
+  .po-body { display: flex; flex-direction: row; align-items: flex-end; }
+  .po-body .logo { width: 96px; height: 96px; margin-right: 32px; border-radius: 16px; font-size: 36px; }
+  .po-main { flex: 1 1 auto; min-width: 0; }
+  .po-ctl { flex: none; width: 56px; height: 56px; border-radius: 28px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; margin-right: 24px; }
+  .po-pause { flex: none; width: 64px; height: 64px; border-radius: 32px; background: rgba(255,255,255,.2); margin: 0 0 0 24px; display: flex; align-items: center; justify-content: center; }
+  .po-side { flex: none; text-align: right; font-size: 28px; color: var(--tx-2); line-height: 36px; }
+  .po-side b { color: #fff; font-weight: 500; }
+  .player-overlay { padding-top: 24px; }
+</style></head>
+<body>
+<!-- Prototipo: overlay del reproductor. #live | #vod | #light (live sobre imagen clara) | #loading -->
+<div class="screen screen-player" id="sc">
+  <div class="player-overlay" id="ov"></div>
+</div>
+<script>
+var h = location.hash || '#live';
+var live = h !== '#vod';
+if (!live) document.getElementById('sc').className += ' vod';
+if (h === '#light') document.body.className = 'light';
+var logo = '<div class="logo" style="background:linear-gradient(135deg,hsl(20,55%,42%),hsl(60,55%,32%))">DP</div>';
+var html = '<div class="po-body">' + logo + '<div class="po-main">';
+if (live) {
+  html += '<div class="po-line1"><span class="po-num">107</span>Liga Total 1</div>' +
+    '<div class="po-line2"><span class="badge" style="margin-right:20px"><span class="badge-dot"></span>EN DIRECTO</span><span class="po-group">Deportes</span><span class="po-status">' + (h === '#loading' ? 'Cargando…' : '') + '</span></div></div>' +
+    '<div class="po-side"><b>Ahora</b> Jornada 12: Norte – Sur<br>Después El tiempo · 21:45</div>';
+} else {
+  html += '<div class="po-line1">Película de prueba</div>' +
+    '<div class="po-line2"><span class="po-group">Acción</span><span class="po-time">0:42:10 / 1:48:00</span></div>' +
+    '<div class="po-bar"><div class="po-bar-fill" style="width:39%"></div></div></div><div class="po-pause"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#fff"/></svg></div>';
+}
+html += '</div>';
+document.getElementById('ov').innerHTML = html;
+if (h === '#loading') { var l = document.createElement('div'); l.className = 'loading visible'; l.innerHTML = '<div class="spinner"></div><div class="loading-text">Cargando canal…</div>'; l.style.background = 'rgba(0,0,0,.25)'; document.body.appendChild(l); }
+</script>
+</body></html>
