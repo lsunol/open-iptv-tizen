@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - **Receive a source from the phone:** Open IPTV for Android can send one saved list (M3U URL or Xtream account) over
   the `dev.lluissunol.openiptv.cast` channel (`cast.source`, `docs/CAST-RECEIVER.md` §2b). The TV asks for confirmation

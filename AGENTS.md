@@ -257,6 +257,17 @@ and delete those links.
 Every verification leaves evidence in `docs/qa/` (command run, output, capture if any) and marks the `AC-xx` as
 PASS/FAIL. Nothing is assumed without evidence.
 
+### Releases ("push the changes" = publish a version)
+
+Owner rule (2026-12-19, also in `~/AGENTS.md`): when asked to upload/push the changes and the app changed, publish a
+new version, not only a commit. Bump `version` in `app/config.xml` and `package.json` (feature → minor, fixes only →
+patch), rename `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z`, run the checks (`node --test tests/unit`,
+`node tools/check-compat.mjs`, `node tools/check-secrets.mjs`) and `node tools/deploy.mjs --build-only`, commit, tag
+`vX.Y.Z`, push commit and tag, and `gh release create vX.Y.Z --latest` titled "Open IPTV for Samsung TV X.Y.Z" with
+the CHANGELOG notes. **Never attach a signed `.wgt`** (it is tied to one certificate and TV; the notes say so). If the
+change affects the Android app's website (`lsunol/my-iptv-player`, `website/`), update it too. Redeploying to the TV
+clears its saved sources: ask before doing it.
+
 ### Actions that require the user
 
 - Samsung account login (browser) to issue the Samsung author/distributor certificate.
