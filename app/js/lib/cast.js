@@ -16,7 +16,8 @@
   var MAX_ID = 64;
   var TYPES = { live: 'live', movie: 'vod', episode: 'vod' }; // tipo del payload → kind del reproductor
   var CHANNEL_ID = 'dev.lluissunol.openiptv.cast';
-  var EVENTS = { PLAY: 'cast.play', HELLO: 'cast.hello', READY: 'cast.ready', ACK: 'cast.ack' };
+  var EVENTS = { PLAY: 'cast.play', HELLO: 'cast.hello', READY: 'cast.ready', ACK: 'cast.ack',
+    SOURCE: 'cast.source', SOURCE_STATUS: 'cast.source.status' };
   var DEDUP_MS = 10000;
 
   function fail(code, message) { return { ok: false, error: { code: code, message: message } }; }

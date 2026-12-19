@@ -177,12 +177,68 @@
     if (cur && cur.name === 'player') ctx.router.replace('player', params); else ctx.router.push('player', params);
     return true;
   };
+  // "Enviar fuente al televisor" (docs/CAST-RECEIVER.md §2b): confirmación con OK en la TV, comprobación de la
+  // conexión y alta (o actualización) como fuente activa. Una sola a la vez. El resultado vuelve al móvil emisor.
+  var sourceDedup = I.cast.createDedup();
+  var pendingSource = false, pendingSourceId = '';
+  function acceptSource(f, report) {
+    var existing = I.castSource.findExisting(state.sources, f);
+    var check = I.castSource.needsCheck(existing, f)
+      ? ctx.ui.loading.track(I.sourceCheck.checkSource(f, { http: ctx.http }), 'Comprobando la fuente…')
+      : Promise.resolve({ ok: true, summary: null });
+    check.then(function (r) {
+      pendingSource = false;
+      if (!r.ok) {
+        report('error', r.error.code);
+        ctx.ui.modal({ icon: 'triangle-alert', title: 'No se pudo añadir "' + f.name + '"',
+          message: r.error.title + '. ' + r.error.message });
+        return;
+      }
+      var a = I.castSource.apply(state.sources, f);
+      if (!a.ok) { report('error', 'BAD_SOURCE'); ctx.ui.toast('La fuente enviada no es válida', 4000, 'error'); return; }
+      ctx.setSources(a.state);
+      if (r.summary) ctx.summaries[a.source.id] = r.summary;
+      report(a.updated ? 'updated' : 'added');
+      var cur = ctx.router.current();
+      if (!cur || cur.name !== 'player') ctx.router.reset('home');
+      ctx.ui.toast((a.updated ? 'Fuente actualizada y activa: ' : 'Fuente añadida y activa: ') + a.source.name +
+        (r.summary ? ' (' + I.sourceCheck.summaryText(r.summary) + ')' : ''), 4000, 'ok');
+    });
+  }
+  ctx.receiveSource = function (p, from) {
+    // El móvil reenvía el mismo id si no le llegó el ack: con su diálogo abierto se vuelve a confirmar la recepción.
+    if (pendingSource && p.id && p.id === pendingSourceId) return true;
+    if (sourceDedup(p.id)) return false;
+    if (pendingSource) return { code: 'BUSY', message: 'La TV está confirmando otra fuente' };
+    var f = p.fields;
+    var d = I.castSource.describe(f, I.castSource.findExisting(state.sources, f));
+    var report = function (st, code) { if (ctx.castReceiver) ctx.castReceiver.sourceStatus(p.id, st, code, from); };
+    var decided = false;
+    function decline() {
+      if (decided) return;
+      decided = true; pendingSource = false;
+      report('declined');
+    }
+    pendingSource = true; pendingSourceId = p.id;
+    ctx.ui.modal({
+      icon: f.type === 'xtream' ? 'server' : 'link', tone: 'info', title: d.title, message: d.message,
+      buttons: [
+        { label: d.confirm, icon: 'check', primary: true, onClick: function () { decided = true; acceptSource(f, report); } },
+        { label: 'Cancelar', onClick: function () { decline(); ctx.ui.toast('Fuente descartada', 2500, 'info'); } }
+      ],
+      // Atrás o cambio de pantalla = descartar. onClose llega antes que onClick del botón: se decide en el siguiente tick.
+      onClose: function () { setTimeout(decline, 0); }
+    });
+    return true;
+  };
+
   ctx.castReceiver = I.castReceiver.createCastReceiver({
     tizen: typeof tizen !== 'undefined' ? tizen : undefined,
     window: window,
     WebSocket: I.platform.isTizen() && typeof WebSocket !== 'undefined' ? WebSocket : null,
     onPayload: function (p) { return ctx.playCast(p); },
     onInvalid: function (err) { ctx.ui.toast('No se puede abrir lo enviado desde el móvil: ' + err.message, 5000, 'error'); },
+    onSource: function (p, from) { return ctx.receiveSource(p, from); },
     log: function (m) { if (window.console) console.log(m); }
   });
   ctx.castReceiver.start();

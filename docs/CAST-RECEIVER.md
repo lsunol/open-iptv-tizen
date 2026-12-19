@@ -49,6 +49,51 @@ pero se revisan todas las claves y la `uri`.
 **Credenciales:** la `url` puede llevar usuario/clave. La app nunca la registra (logs solo con tipo y vía) ni la
 guarda como "último canal". Por `ws://8001` viaja en claro por la LAN (igual que DLNA); `wss://8002` la cifra.
 
+## 2b. Enviar una fuente (lista M3U o cuenta Xtream) — evento `cast.source`
+
+Para no teclear URL, usuario y contraseña con el mando: el móvil envía **una** fuente y la TV pide confirmación
+con OK. Implementación: `app/js/lib/cast-source.js` + `cast-receiver.js` + `app.js` (`receiveSource`).
+
+```json
+{ "v": 1, "id": "a1b2c3d4", "type": "xtream", "name": "Mi proveedor",
+  "server": "http://proveedor:8080", "username": "USUARIO", "password": "CLAVE" }
+{ "v": 1, "id": "e5f6a7b8", "type": "m3u", "name": "Mi lista", "url": "http://proveedor/lista.m3u" }
+```
+
+| Campo | Regla |
+|---|---|
+| `v`, `id` | Como en §2 (`id` = nonce por envío; el mismo `id` en < 10 s se ignora). |
+| `type` | `m3u` o `xtream`. Otro → `BAD_TYPE`. |
+| `name` | Nombre visible (≤ 200). Vacío → el host del servidor/URL. |
+| `url` (m3u) / `server` (xtream) | `http(s)://…` ≤ 4096. `server` sin `/player_api.php` (la barra final se quita). |
+| `username`, `password` (xtream) | Obligatorios, ≤ 512. La contraseña se guarda tal cual (sin recortar espacios). |
+
+Datos que faltan o no válidos → `BAD_SOURCE`. Texto ≤ 8192 bytes (`TOO_LARGE`).
+
+**Solo por el canal.** `cast.source` no se acepta por el arranque REST, appControl ni `?cast=` (no dejar credenciales
+en el cuerpo de arranque). Si la app no está abierta: `POST /api/v2/applications/<id>` con cuerpo `{}`, esperar
+`cast.ready` y entonces enviar `cast.source`.
+
+**Envío dirigido.** El móvil envía `cast.source` con `to` = el `from` del `cast.ready` de la app (su id de cliente
+en el canal), no `broadcast`, para que otros móviles conectados al canal no reciban las credenciales. Si no lo
+conoce, `broadcast`. La app responde siempre al `from` del emisor.
+
+**Flujo en la TV:**
+1. Payload válido → `cast.ack {id, ok:true, via:"channel"}` y diálogo *¿Añadir la fuente "X"?* (tipo y origen,
+   nunca usuario ni contraseña). Si ya existe una con la misma URL M3U, o el mismo servidor + usuario Xtream, el
+   diálogo es *¿Actualizar…?* y no se duplica.
+2. Otro diálogo de fuente abierto o comprobación en curso → `cast.ack ok:false code:"BUSY"`.
+3. *Añadir/Actualizar* (OK) → se comprueba la conexión como en el formulario (descarga M3U / login Xtream; se omite
+   si al actualizar no cambian URL/servidor/usuario/contraseña) → se guarda, pasa a ser la **activa** y la app va a
+   Inicio (si estaba reproduciendo, sigue en el reproductor).
+4. *Cancelar*, Atrás o cambio de pantalla → nada se guarda.
+5. Resultado al móvil: `cast.source.status {id, state, code}` con `state` = `added` | `updated` | `declined` |
+   `error` (`code`: `AUTH`, `NETWORK`, `TIMEOUT`, `HTTP`, `EMPTY`, `NO_HEADER`, `BAD_RESPONSE`, `BAD_SOURCE`).
+   El usuario puede tardar en coger el mando: esperar el estado hasta ~2 min tras el ack.
+
+La app nunca registra URL, servidor, usuario ni contraseña (logs: solo tipo y códigos). Verificado en escritorio:
+`tests/unit/cast-source.test.js`, `tests/e2e/cast-source.e2e.mjs` (CASTSRC-01…05).
+
 ## 3. Detección (instalada / en ejecución)
 
 `GET http://<ip-tv>:8001/api/v2/applications/IptvTyzen0.IptvTyzen` — sin cabeceras ni autenticación (✅ verificado).
@@ -84,9 +129,12 @@ no depende de que la TV registre a la app como "host". Lo que el móvil recibe t
 | `cast.ready` | app → móvil | `{"v":1}` | Al conectar la app al canal y como respuesta a `cast.hello` |
 | `cast.play` | móvil → app | payload (§2) | Reproducir (sustituye lo que esté sonando) |
 | `cast.ack` | app → móvil | `{"id","ok":true,"via"}` o `{"id":"","ok":false,"via","code","message"}` | Payload aceptado y reproductor abierto / rechazado. `via` = `launch` \| `appcontrol` \| `channel` |
+| `cast.source` | móvil → app | fuente (§2b), `to` = id de la app | Enviar una fuente (pide confirmación en la TV) |
+| `cast.source.status` | app → móvil | `{"id","state":"added"\|"updated"\|"declined"\|"error","code"}` | Resultado final de un `cast.source` |
 | `cast.status` | app → móvil | `{"id","state":"playing"\|"error","code"}` | Primer fotograma / fallo de reproducción (`code`: `OPEN_FAILED`, `PREPARE_FAILED`, `PREPARE_TIMEOUT`, `PLAYBACK_ERROR`, `NETWORK`) |
 
-Códigos de rechazo (`cast.ack ok:false`): `BAD_FORMAT`, `BAD_VERSION`, `NO_URL`, `BAD_URL`, `BAD_TYPE`, `TOO_LARGE`.
+Códigos de rechazo (`cast.ack ok:false`): `BAD_FORMAT`, `BAD_VERSION`, `NO_URL`, `BAD_URL`, `BAD_TYPE`, `TOO_LARGE`;
+para `cast.source` además `BAD_SOURCE`, `BUSY` y `UNSUPPORTED` (versión de la app sin §2b).
 `message` es un texto en español apto para mostrar al usuario.
 
 ## 5. Flujo recomendado para el móvil (robusto: funciona tanto si el arranque entrega datos como si no)

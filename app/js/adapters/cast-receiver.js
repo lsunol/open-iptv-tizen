@@ -5,16 +5,20 @@
  *  - 'channel'    canal de app a app de la TV (Samsung Multiscreen): la app se conecta como cliente local a
  *                 ws://127.0.0.1:8001/api/v2/channels/<CHANNEL_ID>; el móvil se conecta al mismo canal por la LAN.
  *  - 'url'        ?cast=<base64url(JSON)> en la URL (escritorio/e2e).
- * En el canal: el móvil emite cast.hello / cast.play; la app responde cast.ready / cast.ack / cast.status.
- * createCastReceiver({ cast, tizen, window, WebSocket, setTimeout, clearTimeout, channelUrl, onPayload, onInvalid, log })
+ * En el canal: el móvil emite cast.hello / cast.play / cast.source; la app responde cast.ready / cast.ack /
+ * cast.status / cast.source.status. cast.source (fuente con credenciales) SOLO se acepta por el canal.
+ * createCastReceiver({ cast, castSource, tizen, window, WebSocket, setTimeout, clearTimeout, channelUrl,
+ *                      onPayload, onInvalid, onSource, log })
  *   onPayload(payload, via) -> true si se aceptó (si no, se ignora: p. ej. duplicado).
  *   onInvalid(error, via): payload dirigido a la app pero no válido (mensaje legible en error.message).
- * Nunca registra la URL del payload.
+ *   onSource(payload, from) -> true (se pide confirmación en la TV) | false (duplicado: se ignora) |
+ *                              { code, message } (rechazado, p. ej. BUSY). El resultado final lo envía sourceStatus().
+ * Nunca registra la URL del payload ni datos de la fuente.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) { module.exports = factory(require('../lib/cast.js')); }
-  else { root.Iptv = root.Iptv || {}; root.Iptv.castReceiver = factory(root.Iptv.cast); }
-}(typeof self !== 'undefined' ? self : this, function (castLib) {
+  if (typeof module === 'object' && module.exports) { module.exports = factory(require('../lib/cast.js'), require('../lib/cast-source.js')); }
+  else { root.Iptv = root.Iptv || {}; root.Iptv.castReceiver = factory(root.Iptv.cast, root.Iptv.castSource); }
+}(typeof self !== 'undefined' ? self : this, function (castLib, castSourceLib) {
   'use strict';
 
   var RECONNECT_MIN_MS = 2000, RECONNECT_MAX_MS = 30000;
@@ -27,6 +31,7 @@
 
   function createCastReceiver(o) {
     var cast = o.cast || castLib;
+    var castSource = o.castSource || castSourceLib;
     var tz = o.tizen;
     var win = o.window;
     var WS = o.WebSocket;
@@ -59,6 +64,25 @@
       return accepted ? r.payload : null;
     }
 
+    // Fuente enviada desde el móvil (solo canal). ack ok:true = se muestra la confirmación en la TV.
+    function deliverSource(raw, from) {
+      var r = castSource.parse(raw);
+      if (!r.ok) {
+        log('cast: fuente no válida (' + r.error.code + ')');
+        send('cast.ack', { id: '', ok: false, via: 'channel', code: r.error.code, message: r.error.message }, from);
+        return;
+      }
+      var res = o.onSource ? o.onSource(r.payload, from) : { code: 'UNSUPPORTED', message: 'Esta versión no admite fuentes' };
+      if (res === false) { log('cast: fuente ignorada (duplicado)'); return; }
+      if (res && res.code) {
+        log('cast: fuente rechazada (' + res.code + ')');
+        send('cast.ack', { id: r.payload.id, ok: false, via: 'channel', code: res.code, message: res.message || '' }, from);
+        return;
+      }
+      log('cast: fuente recibida (' + r.payload.fields.type + '), pendiente de confirmar');
+      send('cast.ack', { id: r.payload.id, ok: true, via: 'channel' }, from);
+    }
+
     // ---- canal Multiscreen ----
     function send(event, data, to) {
       var msg = JSON.stringify({ method: 'ms.channel.emit', params: { event: event, data: JSON.stringify(data), to: to || 'broadcast' } });
@@ -77,6 +101,7 @@
         return;
       }
       if (msg.event === cast.EVENTS.HELLO) { send('cast.ready', { v: cast.VERSION }, msg.from); return; }
+      if (msg.event === cast.EVENTS.SOURCE) { deliverSource(msg.data, msg.from); return; }
       if (msg.event === cast.EVENTS.PLAY) deliver(cast.extract([msg.data]) || cast.parsePayload(msg.data), 'channel', msg.from);
     }
     function scheduleReconnect() {
@@ -108,6 +133,10 @@
       },
       // Estado de reproducción de un payload aceptado ('playing' | 'error'), para el móvil.
       status: function (id, state, code) { send('cast.status', { id: id || '', state: state, code: code || '' }); },
+      // Resultado de una fuente enviada: 'added' | 'updated' | 'declined' | 'error' (code: AUTH, NETWORK, …).
+      sourceStatus: function (id, state, code, to) {
+        send(cast.EVENTS.SOURCE_STATUS, { id: id || '', state: state, code: code || '' }, to);
+      },
       stop: function () {
         stopped = true;
         if (retryTimer) { clearT(retryTimer); retryTimer = null; }

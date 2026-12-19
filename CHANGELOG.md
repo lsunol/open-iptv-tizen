@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Receive a source from the phone:** Open IPTV for Android can send one saved list (M3U URL or Xtream account) over
+  the `dev.lluissunol.openiptv.cast` channel (`cast.source`, `docs/CAST-RECEIVER.md` §2b). The TV asks for confirmation
+  with OK, checks the connection, saves it as the active source (or updates the existing one, without duplicates) and
+  reports the result to the phone. Only accepted over the channel; credentials are never logged.
+
 ## 1.1.1
 
 - Launcher icon is now square (512×512): the TV launcher draws it in a square tile, and the 512×423 version looked stretched vertically. Verified on a Samsung QN95A.
